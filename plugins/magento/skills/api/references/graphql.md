@@ -178,20 +178,41 @@ Outside developer mode `QueryComplexityLimiter` enforces query complexity 1000 a
 
 ## Testing
 
-```bash
-# query (POST)
-curl -s https://example.test/graphql -H 'Content-Type: application/json' \
-  -H 'Store: default' \
-  -d '{"query":"{ acmeBrands(pageSize: 2) { total_count items { entity_id name } } }"}'
+Query (POST):
 
-# same query cacheable (GET, URL-encoded); look for X-Magento-Tags in the response headers
-curl -si 'https://example.test/graphql?query=%7B%20acmeBrands%20%7B%20items%20%7B%20name%20%7D%20%7D%20%7D'
+```http
+POST /graphql HTTP/1.1
+Host: example.test
+Content-Type: application/json
+Store: default
 
-# mutation with a customer token: generateCustomerToken returns {"data":{"generateCustomerToken":{"token":"<token>"}}}
-curl -s https://example.test/graphql -H 'Content-Type: application/json' \
-  -d '{"query":"mutation { generateCustomerToken(email: \"<email>\", password: \"<password>\") { token } }"}'
-curl -s https://example.test/graphql -H 'Content-Type: application/json' -H 'Authorization: Bearer <token>' \
-  -d '{"query":"mutation($name: String!) { acmeCreateBrand(input: {name: $name}) { entity_id name } }","variables":{"name":"Initech"}}'
+{"query":"{ acmeBrands(pageSize: 2) { total_count items { entity_id name } } }"}
+```
+
+The same query as a cacheable GET (URL-encoded); look for `X-Magento-Tags` in the response headers:
+
+```http
+GET /graphql?query=%7B%20acmeBrands%20%7B%20items%20%7B%20name%20%7D%20%7D%20%7D HTTP/1.1
+Host: example.test
+```
+
+Mutation with a customer token — `generateCustomerToken` returns `{"data":{"generateCustomerToken":{"token":"<token>"}}}`, then send it as a bearer header:
+
+```http
+POST /graphql HTTP/1.1
+Host: example.test
+Content-Type: application/json
+
+{"query":"mutation { generateCustomerToken(email: \"<email>\", password: \"<password>\") { token } }"}
+```
+
+```http
+POST /graphql HTTP/1.1
+Host: example.test
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{"query":"mutation($name: String!) { acmeCreateBrand(input: {name: $name}) { entity_id name } }","variables":{"name":"Initech"}}
 ```
 
 Interactive: GraphiQL or Altair (browser extensions or desktop) pointed at `/graphql` — schema introspection gives autocomplete and your `@doc` strings; add the `Authorization` and `Store` headers in the tool. Automated: `Magento\TestFramework\TestCase\GraphQlAbstract` (`dev/tests/api-functional`) with `graphQlQuery()`/`graphQlMutation()` against the real schema (Q3); resolvers are also plain classes for unit tests.

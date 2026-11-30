@@ -6,16 +6,17 @@ The standard is the Composer package `magento/magento-coding-standard` (`type: p
 
 ## Install and register
 
+Add the package as a dev dependency following the standard's own README (linked under Sources), then confirm PHPCS sees it:
+
 ```bash
-composer require --dev magento/magento-coding-standard
 vendor/bin/phpcs -i     # "... Magento2, Magento2Framework, PHPCompatibility and PHPCSUtils"
 ```
 
-The root `composer.json` of `magento/magento2` lists `magento/magento-coding-standard` **and** `dealerdirect/phpcodesniffer-composer-installer` in `require-dev` on every release from 2.4.4 to 2.4.9, and allows the installer plugin in `config.allow-plugins`; a project created from `magento/project-community-edition` inherits that, so `composer install` (no `--no-dev`) is usually all it takes. `composer require --dev` is harmless when the package is already there.
+The root `composer.json` of `magento/magento2` lists `magento/magento-coding-standard` **and** `dealerdirect/phpcodesniffer-composer-installer` in `require-dev` on every release from 2.4.4 to 2.4.9, and allows the installer plugin in `config.allow-plugins`; a project created from `magento/project-community-edition` inherits that, so installing the project's dev dependencies is usually all it takes. Adding the package again is harmless when it is already there.
 
 PHPCS only knows a standard that is listed in its `installed_paths` config (`vendor/squizlabs/php_codesniffer/CodeSniffer.conf`). Three ways to get it there, in order of preference:
 
-1. **The Composer plugin** — `dealerdirect/phpcodesniffer-composer-installer` rewrites `installed_paths` after every `composer install`/`update` with every `phpcodesniffer-standard` package it finds (`phpcsstandards/phpcsutils`, required by the standard, requires the plugin too, so it is present even in a project that never listed it). It only runs when `config.allow-plugins` contains `"dealerdirect/phpcodesniffer-composer-installer": true` — Composer 2.2+ asks interactively otherwise. `vendor/bin/phpcs --config-show` then prints `installed_paths: ../../magento/magento-coding-standard,../../magento/php-compatibility-fork,../../phpcsstandards/phpcsutils`.
+1. **The Composer plugin** — `dealerdirect/phpcodesniffer-composer-installer` rewrites `installed_paths` after every Composer install or update with every `phpcodesniffer-standard` package it finds (`phpcsstandards/phpcsutils`, required by the standard, requires the plugin too, so it is present even in a project that never listed it). It only runs when `config.allow-plugins` contains `"dealerdirect/phpcodesniffer-composer-installer": true` — Composer 2.2+ asks interactively otherwise. `vendor/bin/phpcs --config-show` then prints `installed_paths: ../../magento/magento-coding-standard,../../magento/php-compatibility-fork,../../phpcsstandards/phpcsutils`.
 2. **One manual command** — `vendor/bin/phpcs --config-set installed_paths ../../magento/magento-coding-standard/` (relative to `vendor/squizlabs/php_codesniffer/`). Note that the plugin, when allowed, overwrites this on the next install.
 3. **Composer scripts** — what the package README recommends "due to security" (the plugin is not allowed by default):
 
@@ -163,7 +164,7 @@ Changed files only (GitHub Actions; the same three commands work in GitLab CI or
 
 ## Sources
 
-- https://github.com/magento/magento-coding-standard/blob/develop/README.md — install with `composer require --dev`, the "cannot be added automatically" note and the `post-install-cmd`/`post-update-cmd` scripts, `phpcs -i`, `phpcs --standard=Magento2`, `phpcbf`, ESLint and Rector usage
+- https://github.com/magento/magento-coding-standard/blob/develop/README.md — dev-dependency install, the "cannot be added automatically" note and the `post-install-cmd`/`post-update-cmd` scripts, `phpcs -i`, `phpcs --standard=Magento2`, `phpcbf`, ESLint and Rector usage
 - https://developer.adobe.com/commerce/php/coding-standards/ — PHP_CodeSniffer as the inspection tool, `vendor/bin/phpcs --standard=Magento2 <path to inspect>` from the project root
 - https://developer.adobe.com/commerce/marketplace/guides/sellers/code-sniffer — the Marketplace command with `--error-severity=10 --ignore-annotations --report=json`, errors reject the extension, warnings do not block
 - https://github.com/PHPCSStandards/PHP_CodeSniffer/wiki/Usage — `--standard`, `--report` types, `--severity`/`--error-severity`/`--warning-severity`, `-n`, `-q`, `-p`, `-s`, `--extensions`, `--ignore`, `--exclude`, `--sniffs`, `--parallel`, `--cache`, `--basepath`, `--runtime-set`, `ignore_warnings_on_exit`, automatic `phpcs.xml.dist` discovery
