@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 — 2026-11-30
+
+### Changed
+- Docs show no inline install or fetch commands: the conventions rules (A7, A8) and the rules templates describe Composer steps in words, the PHPCS reference points to the coding standard's own README for installing it, the GraphQL testing examples are plain HTTP requests, and the DDEV notes describe the `create-project` step in words.
+
 ## 1.2.0 — 2026-11-07
 
 ### Added
